@@ -5,19 +5,39 @@ public class GameView : MonoBehaviour, IGameView
 {
     private GamePresenter _presenter;
 
+    [Header("References")]
+    [SerializeField] private LevelManager _levelManager;
+    [SerializeField] private LevelData _currentLevel; // Kéo Level_1 vào đây
+
     [Header("Rack Settings")]
     // Kéo 7 cái Empty GameObject đại diện cho 7 slot trong khay vào đây
     [SerializeField] private Transform[] _rackSlots;
 
-    void Start()
+
+    // Đổi thành async void để có thể await việc load level
+    async void Start()
     {
-        // Khởi tạo MVP
+        Debug.Log("GameView: Bat dau load level..."); // Thêm dòng này
         var model = new GameModel();
-        // Giả sử lấy số bộ ba mục tiêu từ LevelData đầu tiên để test
-        model.TargetTriples = 4; // [cite: 23, 103]
+
+        // Nạp dữ liệu mục tiêu từ ScriptableObject
+        if (_currentLevel != null)
+        {
+            model.TargetTriples = _currentLevel.targetTriples;
+        }
 
         _presenter = new GamePresenter(this, model);
 
+        // Nạp level bất đồng bộ qua Addressables
+        if (_levelManager != null && _currentLevel != null)
+        {
+            await _levelManager.LoadLevelAsync(_currentLevel, (tile) => _presenter.OnTileClicked(tile));
+            Debug.Log("GameView: Load level xong!"); // Thêm dòng này
+        }
+        else
+        {
+            Debug.LogError("GameView: Quen chua keo Manager hoac Level roi Sang oi!");
+        }
     }
 
     // --- Triển khai các thành viên của Interface IGameView ---
@@ -49,4 +69,6 @@ public class GameView : MonoBehaviour, IGameView
         Debug.Log("Game Over!"); // 
         // Hiện UI thua
     }
+
+
 }

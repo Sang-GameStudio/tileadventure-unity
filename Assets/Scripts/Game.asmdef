@@ -2,7 +2,9 @@
     "name": "Game",
     "rootNamespace": "",
     "references": [
-        "DOTween.Modules"
+        "DOTween.Modules",
+        "Unity.Addressables",
+        "Unity.ResourceManager"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

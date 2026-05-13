@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Threading.Tasks;
+using System.Collections.Generic;
 
 public interface IGameView
 {
@@ -12,4 +13,6 @@ public interface IGameView
     // Hiển thị thông báo 
     void ShowWin();
     void ShowLose();
+
+
 }
