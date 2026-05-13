@@ -1,6 +1,15 @@
+using UnityEngine;
+using System.Threading.Tasks;
+
 public interface IGameView
 {
+    // Lấy vị trí thế giới của một ô trong khay dựa trên Index
+    Vector3 GetRackSlotPosition(int index);
+
+    // Cập nhật điểm số trên UI 
     void UpdateScore(int score);
+
+    // Hiển thị thông báo 
     void ShowWin();
     void ShowLose();
 }
