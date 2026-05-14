@@ -31,7 +31,11 @@ public class GameView : MonoBehaviour, IGameView
         // Nạp level bất đồng bộ qua Addressables
         if (_levelManager != null && _currentLevel != null)
         {
-            await _levelManager.LoadLevelAsync(_currentLevel, (tile) => _presenter.OnTileClicked(tile));
+            var tiles = await _levelManager.LoadLevelAsync(_currentLevel, (tile) => _presenter.OnTileClicked(tile));
+
+            // THÊM DÒNG NÀY: Để Presenter biết trên bàn đang có những ô nào
+            _presenter.SetTilesOnBoard(tiles);
+
             Debug.Log("GameView: Load level xong!"); // Thêm dòng này
         }
         else
@@ -69,6 +73,14 @@ public class GameView : MonoBehaviour, IGameView
         Debug.Log("Game Over!"); // 
         // Hiện UI thua
     }
-
+    // Thêm hàm này vào trong class GameView
+    public void RefreshBoardExposedStatus(List<TileView> tilesOnBoard)
+    {
+        if (_levelManager != null)
+        {
+            // Gọi Manager để quét lại toàn bộ gạch còn lại trên bàn
+            _levelManager.UpdateAllTilesExposedStatus(tilesOnBoard);
+        }
+    }
 
 }

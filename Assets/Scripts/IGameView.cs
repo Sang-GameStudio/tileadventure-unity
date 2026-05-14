@@ -14,5 +14,8 @@ public interface IGameView
     void ShowWin();
     void ShowLose();
 
+    //  Presenter ra lệnh làm mới trạng thái gạch
+    void RefreshBoardExposedStatus(List<TileView> tilesOnBoard);
+
 
 }

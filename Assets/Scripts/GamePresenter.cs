@@ -14,7 +14,12 @@ public class GamePresenter
     private readonly GameModel _model;
     private readonly List<TileView> _activeTilesInRack = new List<TileView>();
     private bool _isProcessingMatch = false; // Khóa tránh click khi đang xử lý match
+    private List<TileView> _tilesOnBoard = new List<TileView>(); // Lưu gạch đang ở trên bàn
 
+    public void SetTilesOnBoard(List<TileView> tiles)
+    {
+        _tilesOnBoard = tiles;
+    }
 
 
     public GamePresenter(IGameView view, GameModel model)
@@ -35,6 +40,15 @@ public class GamePresenter
     public async void OnTileClicked(TileView tile)
     {
         if (_isProcessingMatch) return;
+
+        // 1. Xóa ô vừa click khỏi danh sách gạch trên bàn
+        if (_tilesOnBoard.Contains(tile))
+        {
+            _tilesOnBoard.Remove(tile);
+        }
+
+        // 2. YÊU CẦU LÀM MỚI: Các ô ở dưới sẽ "sáng" lên nếu không còn bị đè
+        _view.RefreshBoardExposedStatus(_tilesOnBoard);
 
         // BƯỚC 1: Đẩy lên lớp cao nhất (1000) để bay xuyên qua tất cả các ô khác mà không bị đè
         tile.SetSortingOrder(1000);

@@ -35,11 +35,15 @@ public class LevelManager : MonoBehaviour
                 tile.Setup(iconId, _tileConfig.tileIcons[iconId - 1], posData.layer);
                 tile.OnTileClicked += onTileClicked;
 
-                tile.SetExposed(true); // <--- THÊM DÒNG NÀY ĐỂ MỞ KHÓA CLICK
+                // tile.SetExposed(true); // <--- THÊM DÒNG NÀY ĐỂ MỞ KHÓA CLICK
 
                 spawnedTiles.Add(tile);
             }
         }
+
+        //Gọi kiểm tra ngay khi nạp xong tất cả gạch ---
+        Physics2D.SyncTransforms(); // Ép hệ thống cập nhật lại toàn bộ vị trí gạch vừa sinh ra
+        UpdateAllTilesExposedStatus(spawnedTiles);
 
         return spawnedTiles;
     }
@@ -101,7 +105,52 @@ public class LevelManager : MonoBehaviour
 
     private bool IsOverlapping(TileView a, TileView b)
     {
-        // Dùng Collider để kiểm tra xem hai ô gạch có đè lên nhau không
-        return a.GetComponent<Collider2D>().bounds.Intersects(b.GetComponent<Collider2D>().bounds);
+        Bounds boundsA = a.GetComponent<Collider2D>().bounds;
+        Bounds boundsB = b.GetComponent<Collider2D>().bounds;
+
+        // --- GIẢI PHÁP 2D THUẦN TÚY ---
+        // Chúng ta chỉ lấy X và Y, bỏ qua Z để tránh lỗi không va chạm trong 3D
+        // Thu nhỏ vùng kiểm tra xuống 0.7f - 0.8f là đẹp nhất cho UX
+        float factor = 0.8f;
+
+        // Tạo 2 cái Rect (hình chữ nhật 2D) để so sánh
+        Rect rectA = new Rect(
+            boundsA.center.x - (boundsA.size.x * factor) / 2,
+            boundsA.center.y - (boundsA.size.y * factor) / 2,
+            boundsA.size.x * factor,
+            boundsA.size.y * factor
+        );
+
+        Rect rectB = new Rect(
+            boundsB.center.x - boundsB.size.x / 2,
+            boundsB.center.y - boundsB.size.y / 2,
+            boundsB.size.x,
+            boundsB.size.y
+        );
+
+        // Dùng Overlaps của Rect để kiểm tra chính xác trên mặt phẳng 2D
+        return rectA.Overlaps(rectB);
+    }
+
+    // Thêm vào cuối file LevelManager.cs
+    private void OnDrawGizmos()
+    {
+        if (!Application.isPlaying) return;
+
+        TileView[] tiles = FindObjectsOfType<TileView>();
+        foreach (var tile in tiles)
+        {
+            BoxCollider2D col = tile.GetComponent<BoxCollider2D>();
+            if (col != null)
+            {
+                // Vẽ đúng vùng lõi 80% mà code đang dùng để check va chạm
+                float factor = 0.8f;
+                Gizmos.color = tile.IsExposed ? Color.green : Color.red;
+
+                Vector3 size = new Vector3(col.bounds.size.x * factor, col.bounds.size.y * factor, 0.1f);
+                // Gizmos này sẽ lấy chính xác tâm của Collider (đã có Offset Y)
+                Gizmos.DrawWireCube(col.bounds.center, size);
+            }
+        }
     }
 }
