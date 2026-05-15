@@ -1,10 +1,8 @@
-# tileadventure-unity
-```python
-readme_content = """# Tile Adventure 🍍🍓
+# Tile Adventure 🍍🍓
 
-[![Unity Version](https://img.shields.io/badge/Unity-6%20(6000.3.10f1)-blue.svg?style=flat-square)](https://unity.com/)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20PC-orange.svg?style=flat-square)](https://unity.com/)
-[![Architecture](https://img.shields.io/badge/Architecture-MVP%20Pattern-green.svg?style=flat-square)](https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93presenter)
+![Unity](https://img.shields.io/badge/Unity-6_(6000.3.10f1_LTS)-blue?style=for-the-badge&logo=unity)
+![Platform](https://img.shields.io/badge/Platform-Windows_|_PC-orange?style=for-the-badge&logo=windows)
+![Architecture](https://img.shields.io/badge/Architecture-MVP_Pattern-green?style=for-the-badge&logo=scrimba)
 
 A polished 2D puzzle match-3 tile adventure game built with Unity 6, showcasing advanced architectural patterns (MVP), modern asynchronous gameplay workflows, dynamic asset management, and a mathematically guaranteed solvable map generation algorithm.
 
@@ -14,15 +12,9 @@ A polished 2D puzzle match-3 tile adventure game built with Unity 6, showcasing 
 
 To run, play, and test the source code directly in your Unity Editor:
 
-1. **Clone this repository** to your local machine:
-
-```
-
-```text
-README.md file successfully generated.
-
+ 1. Clone the Repository
 ```bash
-   git clone [https://github.com/Sang-GameStudio/tileadventure-unity](https://github.com/Sang-GameStudio/tileadventure-unity)
+git clone [https://github.com/Sang-GameStudio/tileadventure-unity](https://github.com/Sang-GameStudio/tileadventure-unity)
 
 ```
 
