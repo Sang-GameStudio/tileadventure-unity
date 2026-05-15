@@ -1,5 +1,5 @@
 using UnityEngine;
-using DG.Tweening; // Sử dụng DOTween
+using DG.Tweening;
 
 public class UIAnimation : MonoBehaviour
 {

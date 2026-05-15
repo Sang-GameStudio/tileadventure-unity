@@ -13,7 +13,7 @@ public class GameplayUIController : MonoBehaviour
     public void GoToHome()
     {
         DOTween.KillAll();
-        SceneData.NextSceneAddress = "HomeScene"; // Đích đến là Home
+        SceneData.NextSceneAddress = "HomeScene";
         SceneManager.LoadScene("LoadingScene");
     }
 

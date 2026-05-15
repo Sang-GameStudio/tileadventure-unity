@@ -80,7 +80,7 @@ public class LevelSelectionManager : MonoBehaviour
             _lastSelectedImage = currentImage;
         }
 
-        Debug.Log("Sang đã chọn màn: " + (levelIndex + 1));
+        Debug.Log("Đã chọn màn: " + (levelIndex + 1));
     }
 
     public void OnPlayButtonClick()
@@ -99,16 +99,16 @@ public class LevelSelectionManager : MonoBehaviour
         }
     }
 
-    // Hàm này gắn vào nút "Unlock All" bạn vừa tạo
+    // Hàm này gắn vào nút "Unlock All" vừa tạo
     public void CheatUnlockAll()
     {
-        // Lưu giá trị 10 (hoặc số level tối đa của bạn) vào máy
+        // Lưu giá trị 10 (hoặc số level tối đa) vào máy
         PlayerPrefs.SetInt("MaxLevelReached", 10);
         PlayerPrefs.Save();
 
         // Load lại chính cảnh này để các nút Level tự động sáng lên
         UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
 
-        Debug.Log("Sang đã kích hoạt chế độ Master Unlock cho HR!");
+        Debug.Log("Đã kích hoạt chế độ Master Unlock!");
     }
 }

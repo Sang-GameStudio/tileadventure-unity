@@ -5,7 +5,7 @@ public class MenuController : MonoBehaviour
 {
     public void StartGame()
     {
-        // Nhớ gõ đúng tên Scene bạn đã đặt ở cửa sổ Project nhé
+        // Nhớ gõ đúng tên Scene đã đặt ở cửa sổ Project
         SceneManager.LoadScene("Gameplay");
     }
 }

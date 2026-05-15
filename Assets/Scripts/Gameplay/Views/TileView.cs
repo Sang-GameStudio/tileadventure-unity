@@ -13,7 +13,7 @@ public class TileView : MonoBehaviour, IPointerClickHandler
     [Header("Settings")]
     [SerializeField] private Color _blockedColor = new Color(0.5f, 0.5f, 0.5f, 1f);
     [SerializeField] private Color _normalColor = Color.white;
-    [SerializeField] private int _layer; // Hiện ô này ra Inspector để bạn nhập số 0, 1, 2...
+    [SerializeField] private int _layer; // Hiện ô này ra Inspector để nhập số 0, 1, 2...
     public int Layer => _layer; // Các script khác vẫn đọc được giá trị này nhưng không sửa được
 
     public int TileId { get; private set; }
@@ -43,14 +43,14 @@ public class TileView : MonoBehaviour, IPointerClickHandler
         _iconRenderer.color = targetColor;
     }
 
-    // --- Xử lý Animation (Yêu cầu Giai đoạn 2) [cite: 34, 114] ---
+    // --- Xử lý Animation (Yêu cầu Giai đoạn 2)
     public async Task MoveToAsync(Vector3 targetPosition, float duration)
     {
         // Tắt collider để tránh click trùng khi đang bay
         var collider = GetComponent<Collider2D>();
         if (collider != null) collider.enabled = false;
 
-        // Chờ DOTween hoàn thành bằng async/await [cite: 40, 120]
+        // Chờ DOTween hoàn thành bằng async/await 
         await transform.DOMove(targetPosition, duration)
             .SetEase(Ease.OutQuad)
             .AsyncWaitForCompletion();
@@ -80,7 +80,7 @@ public class TileView : MonoBehaviour, IPointerClickHandler
 #if UNITY_EDITOR
     private void OnValidate()
     {
-        // Hàm này chạy ngay khi bạn thay đổi giá trị trong Inspector
+        // Hàm này chạy ngay khi thay đổi giá trị trong Inspector
         if (_backgroundRenderer != null && _iconRenderer != null)
         {
             _backgroundRenderer.sortingOrder = _layer * 10;

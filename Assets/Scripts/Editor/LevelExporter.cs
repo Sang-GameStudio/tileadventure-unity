@@ -29,7 +29,7 @@ public class LevelExporter : MonoBehaviour
                 TilePosition newPos = new TilePosition
                 {
                     position = child.position,
-                    // Lấy con số 0, 1, 2 mà bạn đã nhập tay vào script TileView
+                    // Lấy con số 0, 1, 2 đã nhập tay vào script TileView
                     layer = tileView.Layer
                 };
                 _targetLevelData.tilePositions.Add(newPos);

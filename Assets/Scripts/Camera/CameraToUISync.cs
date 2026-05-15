@@ -16,7 +16,7 @@ public class CameraToUISync : MonoBehaviour
         AdjustCamera();
     }
 
-    // Dùng LateUpdate để cập nhật ngay lập tức khi Sang đổi kích thước màn hình trong Editor
+    // Dùng LateUpdate để cập nhật ngay lập tức khi đổi kích thước màn hình trong Editor
     void LateUpdate()
     {
         AdjustCamera();

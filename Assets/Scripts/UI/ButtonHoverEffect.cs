@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.UI; // Thêm namespace này để truy cập component Button
+using UnityEngine.UI;
 using DG.Tweening;
 
 public class ButtonHoverEffect : MonoBehaviour,

@@ -19,8 +19,4 @@ public interface IGameView
 
     void PlaySound(string soundName); // Hàm chung để phát SFX
 
-    // Thêm 2 hàm này
-    // Đổi hàm Add để nhận thêm vị trí chèn
-    // void AddTileToViewRack(TileView tile, int index);
-    // void RemoveTileFromViewRack(TileView tile);
 }

@@ -3,7 +3,7 @@ using UnityEngine;
 public class DynamicCameraScaler : MonoBehaviour
 {
     [Header("Thiết lập vùng chơi")]
-    [SerializeField] private float _targetWidth = 10f; // Độ rộng tối thiểu (theo đơn vị Unity) bạn muốn thấy
+    [SerializeField] private float _targetWidth = 10f; // Độ rộng tối thiểu (theo đơn vị Unity) muốn thấy
     [SerializeField] private float _defaultSize = 5f;  // Size mặc định khi ở màn hình ngang
 
     private Camera _cam;

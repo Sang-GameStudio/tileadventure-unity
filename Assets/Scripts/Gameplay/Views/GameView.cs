@@ -24,7 +24,7 @@ public class GameView : MonoBehaviour, IGameView
     [SerializeField] private GameObject _winPanel;
     [SerializeField] private GameObject _losePanel;
     [SerializeField] private CanvasGroup _uiCanvasGroup; // Để làm mờ màn hình phía sau nếu muốn
-    [SerializeField] private GameObject _nextButton; // <-- THÊM DÒNG NÀY: Kéo nút Next ở bảng Win vào đây
+    [SerializeField] private GameObject _nextButton; //  Kéo nút Next ở bảng Win vào đây
 
     [Header("In-Game UI to Hide")]
     [SerializeField] private GameObject _mainRack;          // Kéo cái Rack vào đây
@@ -36,14 +36,6 @@ public class GameView : MonoBehaviour, IGameView
     [SerializeField] private AudioClip _matchSound;  // Kéo file 'match' vào đây
     [SerializeField] private AudioClip _victorySound; // Kéo file SFX Victory (3s) vào đây
     [SerializeField] private AudioClip _failSound;    // Kéo file SFX Failed (2s) vào đây
-
-    // private int _lastWidth;  // Theo dõi chiều rộng màn hình
-    // private int _lastHeight; // Theo dõi chiều cao màn hình
-
-    // // Danh sách lưu các viên gạch đang nằm trong khay để di chuyển chúng khi cần
-    // private List<TileView> _tilesInRack = new List<TileView>();
-
-
 
     // Đổi thành async void để có thể await việc load level
     async void Start()
@@ -67,7 +59,7 @@ public class GameView : MonoBehaviour, IGameView
         }
         else
         {
-            Debug.LogError("Sang ơi, danh sách All Levels trống hoặc Index bị sai rồi!");
+            Debug.LogError("Danh sách All Levels trống hoặc Index bị sai rồi!");
         }
 
         var model = new GameModel();
@@ -88,22 +80,9 @@ public class GameView : MonoBehaviour, IGameView
         }
     }
 
-    // // Cách đơn giản nhất: Kiểm tra trong Update (chỉ để test)
-    // void Update()
-    // {
-    //     // Nếu độ phân giải màn hình thay đổi so với frame trước
-    //     if (Screen.width != _lastWidth || Screen.height != _lastHeight)
-    //     {
-    //         _lastWidth = Screen.width;
-    //         _lastHeight = Screen.height;
 
-    //         // Cập nhật lại vị trí gạch ngay lập tức
-    //         RefreshRackPositions();
-    //     }
-    // }
 
     // --- Triển khai các thành viên của Interface IGameView ---
-
     public Vector3 GetRackSlotPosition(int index)
     {
         // Kiểm tra để tránh lỗi tràn mảng nếu index truyền vào sai
@@ -140,7 +119,7 @@ public class GameView : MonoBehaviour, IGameView
         {
             PlayerPrefs.SetInt("MaxLevelReached", currentLevel + 1); //
             PlayerPrefs.Save();
-            Debug.Log("Sang đã mở khóa màn mới: " + (currentLevel + 2));
+            Debug.Log("Đã mở khóa màn mới: " + (currentLevel + 2));
         }
 
         // --- THÊM KIỂM TRA MÀN CUỐI ĐỂ ẨN NÚT NEXT ---
@@ -172,7 +151,7 @@ public class GameView : MonoBehaviour, IGameView
         _mainRack.SetActive(false);
         _topRightButtons.SetActive(false);
 
-        // --- THÊM DÒNG NÀY: Tìm và ẩn toàn bộ các ô gạch còn sót lại trên bàn ---
+        //  Tìm và ẩn toàn bộ các ô gạch còn sót lại trên bàn ---
         TileView[] remainingTiles = GameObject.FindObjectsOfType<TileView>();
         foreach (var tile in remainingTiles)
         {
@@ -225,44 +204,5 @@ public class GameView : MonoBehaviour, IGameView
                 break;
         }
     }
-
-    // public void RefreshRackPositions()
-    // {
-    //     if (_tilesInRack == null || _tilesInRack.Count == 0) return;
-
-    //     // Ép Canvas cập nhật lại toàn bộ vị trí các UI Element ngay lập tức
-    //     Canvas.ForceUpdateCanvases();
-
-    //     for (int i = 0; i < _tilesInRack.Count; i++)
-    //     {
-    //         if (_tilesInRack[i] != null && i < _rackSlots.Length)
-    //         {
-    //             Vector3 targetPos = _rackSlots[i].position;
-
-    //             // Dừng mọi hành động cũ và bay về vị trí mới
-    //             _tilesInRack[i].transform.DOKill();
-    //             _tilesInRack[i].transform.DOMove(targetPos, 0.25f).SetEase(Ease.OutCubic);
-    //         }
-    //     }
-    // }
-
-    // Thêm vào trong class GameView
-    // public void AddTileToViewRack(TileView tile, int index)
-    // {
-    //     if (!_tilesInRack.Contains(tile))
-    //     {
-    //         // Chèn đúng vào vị trí mà Presenter đã tính toán
-    //         _tilesInRack.Insert(index, tile);
-    //     }
-    // }
-
-    // public void RemoveTileFromViewRack(TileView tile)
-    // {
-    //     if (_tilesInRack.Contains(tile))
-    //     {
-    //         _tilesInRack.Remove(tile);
-    //     }
-    // }
-
 
 }
