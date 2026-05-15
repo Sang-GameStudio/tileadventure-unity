@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 137aeedacb77e0e43b96918b58daf753, type: 3}
+  m_Name: TileConfig
+  m_EditorClassIdentifier: Assembly-CSharp::TileConfig
+  tileIcons:
+  - {fileID: -855298285791758126, guid: ec191caf29cf0734886d6ed2fd2eaa04, type: 3}
+  - {fileID: 6937817954938267909, guid: ca053dbfd1cead747ae34c6636bd4752, type: 3}
+  - {fileID: -6470460504253458178, guid: 266e00f51e9bac4469e600a32124d48e, type: 3}
+  - {fileID: -4178046375966092550, guid: fed806ddb2448ec4bbe890b1bbe170be, type: 3}
+  - {fileID: 4130640169021434097, guid: 5c1bd7c592343ee419a0bf1e648ff280, type: 3}
+  - {fileID: 3465286685962602723, guid: e0b91d7553a567e4eb7c9043eb2f31e6, type: 3}
+  - {fileID: 7028616704906629411, guid: 39fb690795cf33f44aa2d066b2c8c7b1, type: 3}
+  - {fileID: 8288426215254106694, guid: 1e174d8ee5759e54d854a983990df2e2, type: 3}
+  - {fileID: 4113829005332862926, guid: 9cc5e0d1949ee9a48903246b3f73f288, type: 3}
+  - {fileID: -5099292496197868168, guid: 08f1cd3d5bdd9944b8ffa66b0cacf446, type: 3}
+  - {fileID: -2966200626249415253, guid: c0fa2fc57c3918d409a6ab614d2fb8cf, type: 3}
+  - {fileID: -1540426309290004842, guid: 3499be79d11b4ef4a9e09b7d78f8f870, type: 3}
+  - {fileID: 8389134475083476877, guid: 9610b55ebe0920b4e96c05be8464ff2d, type: 3}
+  - {fileID: -6270953770400647376, guid: 2fc6cd613367d8f4aa9003607bb730ae, type: 3}
+  tileBase: {fileID: 8754412889724163882, guid: 12d8e324a31c2b74f88776ee9dbe87e4, type: 3}

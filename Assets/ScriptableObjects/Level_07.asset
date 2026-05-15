@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 523d412a6a36e324a90bff473f7d39bf, type: 3}
+  m_Name: Level_07
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  levelNumber: 7
+  targetTriples: 8
+  tilePositions:
+  - position: {x: -1.09162, y: -0.28786004, z: 0}
+    layer: 2
+  - position: {x: 0.55838007, y: 0.24213994, z: 0}
+    layer: 1
+  - position: {x: -4.15162, y: -0.21786004, z: 0}
+    layer: 0
+  - position: {x: -0.60162, y: -0.80786, z: 0}
+    layer: 1
+  - position: {x: -1.6416202, y: -0.78786004, z: 0}
+    layer: 1
+  - position: {x: 0.058380008, y: -3.55786, z: 0}
+    layer: 0
+  - position: {x: 2.15838, y: 0.71213996, z: 0}
+    layer: 0
+  - position: {x: 0.55838007, y: -1.78786, z: 0}
+    layer: 1
+  - position: {x: 3.0683799, y: -0.23786002, z: 0}
+    layer: 0
+  - position: {x: -1.1416199, y: -3.53786, z: 0}
+    layer: 0
+  - position: {x: -3.1616201, y: 0.71213996, z: 0}
+    layer: 0
+  - position: {x: -1.1416199, y: -2.3678598, z: 0}
+    layer: 0
+  - position: {x: -2.06162, y: 0.69214, z: 0}
+    layer: 0
+  - position: {x: -1.6416202, y: 0.24213994, z: 0}
+    layer: 1
+  - position: {x: 0.96838003, y: 0.71213996, z: 0}
+    layer: 0
+  - position: {x: -1.1416199, y: -1.28786, z: -0.1}
+    layer: 0
+  - position: {x: -1.1416199, y: 1.6621399, z: -0.1}
+    layer: 0
+  - position: {x: -0.56161994, y: 0.08213997, z: -0.1}
+    layer: 3
+  - position: {x: 0.058380008, y: -2.33786, z: -0.1}
+    layer: 0
+  - position: {x: 0.058380008, y: -1.28786, z: -0.1}
+    layer: 0
+  - position: {x: 0.058380008, y: 1.6321399, z: -0.1}
+    layer: 0
+  - position: {x: -0.041619956, y: -0.28786004, z: -0.1}
+    layer: 2
+  - position: {x: 0.55838007, y: -0.78786004, z: -0.1}
+    layer: 1
+  - position: {x: -1.6416202, y: -1.78786, z: -0.1}
+    layer: 1

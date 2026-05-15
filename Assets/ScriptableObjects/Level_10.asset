@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 523d412a6a36e324a90bff473f7d39bf, type: 3}
+  m_Name: Level_10
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  levelNumber: 10
+  targetTriples: 14
+  tilePositions:
+  - position: {x: 2.8983798, y: -3.0478601, z: 0}
+    layer: 0
+  - position: {x: 3.50838, y: -2.0778599, z: 0}
+    layer: 0
+  - position: {x: -3.74162, y: -2.0778599, z: 0}
+    layer: 0
+  - position: {x: 2.75838, y: 0.13213992, z: 0}
+    layer: 0
+  - position: {x: -0.5116199, y: -1.01786, z: 0}
+    layer: 0
+  - position: {x: -2.27162, y: -2.0778599, z: 0}
+    layer: 0
+  - position: {x: 0.47838002, y: 0.11213994, z: 0}
+    layer: 0
+  - position: {x: 2.75838, y: -1.01786, z: 0}
+    layer: 0
+  - position: {x: 1.5483801, y: -3.0478601, z: 0}
+    layer: 0
+  - position: {x: -3.09162, y: -1.01786, z: 0}
+    layer: 0
+  - position: {x: 1.16838, y: -4.32786, z: 0}
+    layer: 0
+  - position: {x: -2.9416199, y: -3.0478601, z: 0}
+    layer: 0
+  - position: {x: -4.31162, y: -1.01786, z: 0}
+    layer: 0
+  - position: {x: 0.07838005, y: -4.49786, z: 0}
+    layer: 0
+  - position: {x: -2.27162, y: 1.2321401, z: 0}
+    layer: 0
+  - position: {x: 4.08838, y: -1.01786, z: 0}
+    layer: 0
+  - position: {x: 0.048380077, y: -3.0478601, z: 0}
+    layer: 0
+  - position: {x: 1.64838, y: -1.01786, z: 0}
+    layer: 0
+  - position: {x: -1.1216199, y: -4.32786, z: 0}
+    layer: 0
+  - position: {x: -1.4016199, y: -3.0478601, z: 0}
+    layer: 0
+  - position: {x: -2.17162, y: -4.01786, z: -0.1}
+    layer: 0
+  - position: {x: -3.11162, y: 0.13213992, z: -0.1}
+    layer: 0
+  - position: {x: -1.7216201, y: 0.13213992, z: -0.1}
+    layer: 0
+  - position: {x: -0.6016199, y: 1.2321401, z: -0.1}
+    layer: 0
+  - position: {x: 2.2883801, y: -3.9878597, z: -0.1}
+    layer: 0
+  - position: {x: 3.50838, y: 1.31214, z: -0.1}
+    layer: 0
+  - position: {x: 0.69838005, y: -2.0778599, z: -0.1}
+    layer: 0
+  - position: {x: -2.97162, y: 2.13214, z: -0.1}
+    layer: 0
+  - position: {x: 4.00838, y: 0.13213992, z: -0.1}
+    layer: 0
+  - position: {x: 2.82838, y: 2.19214, z: -0.1}
+    layer: 0
+  - position: {x: -0.80161995, y: -2.0778599, z: -0.1}
+    layer: 0
+  - position: {x: -1.4916201, y: 2.14214, z: -0.1}
+    layer: 0
+  - position: {x: -3.74162, y: 1.2321401, z: -0.1}
+    layer: 0
+  - position: {x: -4.39162, y: 0.13213992, z: -0.1}
+    layer: 0
+  - position: {x: 0.82838005, y: 1.2321401, z: -0.1}
+    layer: 0
+  - position: {x: 2.2183802, y: 1.2321401, z: -0.1}
+    layer: 0
+  - position: {x: 1.2683802, y: 2.1821399, z: -0.1}
+    layer: 0
+  - position: {x: -0.5916199, y: 0.13213992, z: -0.1}
+    layer: 0
+  - position: {x: 2.2183802, y: -2.0778599, z: -0.1}
+    layer: 0
+  - position: {x: 0.57838005, y: -0.9878601, z: -0.1}
+    layer: 0
+  - position: {x: 1.5383801, y: 0.13213992, z: -0.1}
+    layer: 0
+  - position: {x: -1.6716199, y: -1.01786, z: -0.1}
+    layer: 0

@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 523d412a6a36e324a90bff473f7d39bf, type: 3}
+  m_Name: Level_06
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  levelNumber: 6
+  targetTriples: 7
+  tilePositions:
+  - position: {x: -1.7016201, y: -0.33000004, z: 0}
+    layer: 1
+  - position: {x: 0.90838, y: -1.5, z: 0}
+    layer: 1
+  - position: {x: -0.76162, y: -1, z: 0}
+    layer: 0
+  - position: {x: -0.20161998, y: -1.5, z: 0}
+    layer: 1
+  - position: {x: 1.5883799, y: -0.33000004, z: 0}
+    layer: 1
+  - position: {x: 2.12838, y: -3, z: 0}
+    layer: 0
+  - position: {x: 2.12838, y: 0, z: 0}
+    layer: 0
+  - position: {x: 0.37838, y: -1, z: 0}
+    layer: 0
+  - position: {x: -2.22162, y: -3, z: 0}
+    layer: 0
+  - position: {x: -2.22162, y: 0, z: 0}
+    layer: 0
+  - position: {x: -1.2016201, y: -3, z: 0}
+    layer: 0
+  - position: {x: -1.2016201, y: 0, z: 0}
+    layer: 0
+  - position: {x: -1.26162, y: -1.5, z: 0}
+    layer: 1
+  - position: {x: 1.0983801, y: 0, z: 0}
+    layer: 0
+  - position: {x: -0.76162, y: -2, z: -0.1}
+    layer: 0
+  - position: {x: -0.49162, y: 0.9200001, z: -0.1}
+    layer: 0
+  - position: {x: 1.0983801, y: -3, z: -0.1}
+    layer: 0
+  - position: {x: 0.37838, y: -2, z: -0.1}
+    layer: 0
+  - position: {x: 0.43838, y: 0.9200001, z: -0.1}
+    layer: 0
+  - position: {x: 1.5883799, y: -2.46, z: -0.1}
+    layer: 1
+  - position: {x: -1.7016201, y: -2.46, z: -0.1}
+    layer: 1
