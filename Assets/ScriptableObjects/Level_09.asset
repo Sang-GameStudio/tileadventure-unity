@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 523d412a6a36e324a90bff473f7d39bf, type: 3}
+  m_Name: Level_09
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  levelNumber: 9
+  targetTriples: 11
+  tilePositions:
+  - position: {x: 1.72838, y: -2.8678598, z: 0}
+    layer: 0
+  - position: {x: 3.25838, y: -1.63786, z: 0}
+    layer: 1
+  - position: {x: -2.6416202, y: -2.1978602, z: 0}
+    layer: 0
+  - position: {x: 3.25838, y: -0.63786006, z: 0}
+    layer: 1
+  - position: {x: -3.01162, y: -1.59786, z: 0}
+    layer: 1
+  - position: {x: -0.73162, y: -2.62786, z: 0}
+    layer: 0
+  - position: {x: 2.5183802, y: -0.71786, z: 0}
+    layer: 3
+  - position: {x: -0.73162, y: -1.08786, z: 0}
+    layer: 0
+  - position: {x: -1.2416201, y: -3.4878597, z: 0}
+    layer: 1
+  - position: {x: 1.5683801, y: -1.08786, z: 0}
+    layer: 0
+  - position: {x: 2.9583797, y: -2.0278602, z: 0}
+    layer: 2
+  - position: {x: -1.84162, y: -3.1378598, z: 0}
+    layer: 0
+  - position: {x: -3.4616199, y: -1.08786, z: 0}
+    layer: 0
+  - position: {x: -0.73162, y: -3.95786, z: 0}
+    layer: 0
+  - position: {x: 0.32838005, y: -1.08786, z: 0}
+    layer: 0
+  - position: {x: 2.6883798, y: -1.08786, z: 0}
+    layer: 0
+  - position: {x: 2.14838, y: -2.4078598, z: 0}
+    layer: 1
+  - position: {x: -1.2416201, y: 1.32214, z: 0}
+    layer: 1
+  - position: {x: 2.9583797, y: -0.38786006, z: 0}
+    layer: 2
+  - position: {x: -2.23162, y: -2.60786, z: 0}
+    layer: 1
+  - position: {x: -1.80162, y: -1.08786, z: -0.1}
+    layer: 0
+  - position: {x: -0.73162, y: 0.08213997, z: -0.1}
+    layer: 0
+  - position: {x: 2.24838, y: 0.30214, z: -0.1}
+    layer: 1
+  - position: {x: -0.73162, y: 1.58214, z: -0.1}
+    layer: 0
+  - position: {x: 1.8183801, y: 0.57214, z: -0.1}
+    layer: 0
+  - position: {x: 2.63838, y: -0.047860026, z: -0.1}
+    layer: 0
+  - position: {x: -1.84162, y: 0.94214, z: -0.1}
+    layer: 0
+  - position: {x: -2.6416202, y: -0.027860045, z: -0.1}
+    layer: 0
+  - position: {x: 3.8283796, y: -1.08786, z: -0.1}
+    layer: 0
+  - position: {x: 2.5683799, y: -2.64786, z: -0.1}
+    layer: 0
+  - position: {x: 2.52838, y: -1.80786, z: -0.1}
+    layer: 3
+  - position: {x: -2.23162, y: 0.43214, z: -0.1}
+    layer: 1
+  - position: {x: -3.01162, y: -0.54786, z: -0.1}
+    layer: 1

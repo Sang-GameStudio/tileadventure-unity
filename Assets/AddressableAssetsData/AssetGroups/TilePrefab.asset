@@ -15,8 +15,18 @@ MonoBehaviour:
   m_GroupName: Packed Assets
   m_GUID: 6ea31cad562470a45886fa35fb951eb6
   m_SerializeEntries:
+  - m_GUID: 1b830d586bd537040ae312f08606704d
+    m_Address: HomeScene
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4a8b2d45bf8cbc44fb3734561099ff5c
     m_Address: TilePrefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8c9cfa26abfee488c85f1582747f6a02
+    m_Address: Gameplay
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

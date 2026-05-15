@@ -1,0 +1,15 @@
+{
+    "asset": "b78ae4e370681d34bb650fd470035dbf",
+    "fileName": "019e2867-0d1b-7b88-98c9-8fd31c19a317.wav",
+    "prompt": "Congratulations, Victoria!",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v2",
+    "modelName": "ElevenLabs Sound Effects V2",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 10.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": "Adam"
+}

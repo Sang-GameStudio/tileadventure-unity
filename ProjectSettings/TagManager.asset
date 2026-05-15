@@ -44,5 +44,11 @@ TagManager:
   - name: Gameplay
     uniqueID: 1900523879
     locked: 0
+  - name: Rack
+    uniqueID: 3927701583
+    locked: 0
+  - name: Slots
+    uniqueID: 2215977733
+    locked: 0
   m_RenderingLayers:
   - Default
