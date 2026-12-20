@@ -68,7 +68,7 @@ public class LevelLoader : MonoBehaviour
         List<int> availableIds = new List<int>();
         for (int i = 1; i <= 14; i++) availableIds.Add(i);
 
-        // Shuffle danh sách 14 loại trái cây gốc
+        // trộn danh sách 14 loại trái cây gốc
         for (int i = 0; i < availableIds.Count; i++)
         {
             int temp = availableIds[i];
@@ -81,7 +81,7 @@ public class LevelLoader : MonoBehaviour
         for (int i = 0; i < numTriples; i++)
         {
             int iconId = availableIds[i % 14];
-            for (int j = 0; j < 3; j++) ids.Add(iconId);
+            for (int j = 0; j < 3; j++) ids.Add(iconId); // thêm 3 lần loại iconId vào danh sách ids
         }
 
         // Xáo trộn lần cuối để các ô gạch không nằm cạnh nhau quá dễ dàng

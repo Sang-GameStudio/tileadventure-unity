@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tile Adventure - Phân Tích Kiến Trúc & Đặc Tả Kỹ Thuật</title>
+    <meta name="ai-context" content="design-system" />
+    <meta name="ai-version" content="1.5" />
+    <meta name="ai-usage" content="Tài liệu phân tích kỹ thuật và sơ đồ hệ thống của game Tile Adventure, tuân thủ System Spec UI System." />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Template Quy tắc AI (Định hướng sinh mã theo chuẩn thiết kế) -->
+    <template id="ai-ruleset">
+      ## AI RULESET v1.6 — ĐỌC TRƯỚC KHI TẠO HTML
+      - Chỉ dùng class có trong #component-reference
+      - Không thêm style="" inline bất kỳ chỗ nào ngoại trừ biến CSS hoặc chia cột grid-column
+      - Không tự tạo class mới
+      - Cấu trúc mô tả: badge + status + kicker -> mô tả -> mermaid -> table-tech -> callout -> code-wrapper
+    </template>
+
+    <!-- Header Hero -->
+    <header class="hero">
+      <div class="container hero-inner">
+        <p class="eyebrow">Technical Architecture Specification</p>
+        <h1>Tile Adventure Spec</h1>
+        <p class="lead">
+          Tài liệu phân tích chuyên sâu về kiến trúc MVP, luồng hoạt ảnh kéo click bất đồng bộ, các giải thuật cốt lõi và bản đồ giao tiếp giữa 21 file mã nguồn C# của dự án game xếp gạch trái cây nhiệt đới Tile Adventure.
+        </p>
+        <div class="chip-row">
+          <span class="chip">Unity 6 (6000.3.10f1)</span>
+          <span class="chip">Universal Render Pipeline</span>
+          <span class="chip">MVP Design Pattern</span>
+          <span class="chip">Overlapping Detection</span>
+          <span class="chip">Solvability Guarantee</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="container main-layout">
+        <!-- Sticky Sidebar Navigation -->
+        <aside class="sidebar">
+          <nav class="sticky-nav" id="sidebar-nav">
+            <p class="sidebar-title">Mục lục phân tích</p>
+            <ul>
+              <li><a href="#overview" class="active">1. Tổng quan & Công nghệ</a></li>
+              <li><a href="#architecture">2. Kiến trúc & Tầng MVP</a></li>
+              <li><a href="#sequence">3. Luồng Sự kiện & Sequence</a></li>
+              <li><a href="#algorithms">4. Giải thuật Cốt lõi</a></li>
+              <li><a href="#files-communication">5. Bản đồ Giao tiếp & 21 Files</a></li>
+            </ul>
+          </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="content-area">
+          
+          <!-- Section 1: Overview & Technology Stack -->
+          <section class="section" id="overview" style="padding: 0 0 var(--space-4) 0; border-bottom: 1px solid var(--line);">
+            <h2 class="section-title anchor-header">
+              <a href="#overview" class="anchor-link">#</a>
+              1. Tổng quan & Công nghệ
+            </h2>
+            <p style="margin-bottom: var(--space-3);">
+              <strong>Tile Adventure</strong> là một trò chơi giải đố 2D dạng Match-3 (xếp gạch bộ ba) lấy chủ đề các loại trái cây nhiệt đới chín mọng. Trò chơi đòi hỏi người chơi phải quan sát cách sắp xếp phân tầng chồng lấn của các ô gạch, lần lượt click để đưa chúng vào khay chứa tạm thời và loại bỏ các bộ ba cùng loại để giải phóng bàn chơi.
+            </p>
+            <div class="grid-2">
+              <div class="card">
+                <p class="kicker">Core Gameplay & Mechanics</p>
+                <ul style="padding-left: var(--space-3); font-size: 0.92rem; display: grid; gap: var(--space-1); list-style-type: disc;">
+                  <li><strong>Tương tác kéo click:</strong> Người chơi click trực tiếp vào các ô gạch đã lộ diện (Exposed) trên bàn chơi.</li>
+                  <li><strong>Khay xếp tạm thời:</strong> Ô gạch được đưa vào khay xếp gồm tối đa 7 slot, tự động sắp xếp nằm kề nhau nếu cùng ID.</li>
+                  <li><strong>Triệt tiêu bộ ba:</strong> Khi thu thập đủ 3 ô gạch giống nhau, hiệu ứng nổ nảy và thu nhỏ sẽ kích hoạt, giải phóng ô khay.</li>
+                  <li><strong>Mục tiêu chiến thắng:</strong> Đạt đủ số lượng bộ ba (Target Triples) định sẵn của màn chơi (LevelData).</li>
+                  <li><strong>Trạng thái thất bại:</strong> Thua cuộc khi khay chứa đầy cả 7 slot và không có thêm bộ ba nào được tạo ra để triệt tiêu.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <p class="kicker">Công nghệ & Công cụ (Tech Stack)</p>
+                <ul style="padding-left: var(--space-3); font-size: 0.92rem; display: grid; gap: var(--space-1); list-style-type: disc;">
+                  <li><strong>Engine & Runtime:</strong> Unity 6 (6000.3.10f1 LTS) tối ưu hiệu năng và quản lý bộ nhớ đệm đồ họa.</li>
+                  <li><strong>Pipeline đồ họa:</strong> Universal Render Pipeline (URP) đảm bảo hiệu năng tối ưu trên nhiều cấu hình thiết bị.</li>
+                  <li><strong>Hoạt ảnh nội suy:</strong> DOTween Pro giúp xử lý mượt mà chuyển động bay, lắc lư uốn lượn và co rút vật lý.</li>
+                  <li><strong>Tài nguyên động:</strong> Unity Addressables quản lý nạp/hủy Prefab ô gạch bất đồng bộ từ bộ nhớ đệm.</li>
+                  <li><strong>Ổn định khung hình:</strong> Ép API đồ họa Direct3D11 và khóa targetFrameRate ở 60 FPS để loại bỏ Presentation Stall.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="callout info" style="margin-top: var(--space-3);">
+              <strong>Mục tiêu kỹ thuật:</strong> Xây dựng hệ thống gameplay mượt mà, decoupling hoàn toàn giữa logic xếp ô và giao diện Unity hiển thị, loại bỏ nghẽn CPU và các tình huống Race Condition bằng khóa luồng logic bất đồng bộ.
+            </div>
+          </section>
+
+          <!-- Section 2: Architecture & MVP Layers -->
+          <section class="section" id="architecture" style="padding: var(--space-4) 0; border-bottom: 1px solid var(--line);">
+            <h2 class="section-title anchor-header">
+              <a href="#architecture" class="anchor-link">#</a>
+              2. Kiến trúc & Tầng Phân chia MVP
+            </h2>
+
+            <div class="card" style="margin-bottom: var(--space-4);">
+              <p class="kicker" style="margin-bottom: var(--space-2);">Cấu Trúc Thư Mục Scripts</p>
+              <pre style="background: rgba(255,255,255,0.02); color: var(--muted); padding: var(--space-3); border-radius: var(--radius-sm); font-family: Consolas, monospace; font-size: 0.82rem; line-height: 1.5; border: 1px solid var(--line); margin: 0; overflow-x: auto;">
+Assets/Scripts/
+├── Audio/                 # AudioManager quản lý nhạc nền BGM (DontDestroyOnLoad)
+├── Camera/                # Cân chỉnh viewport và tỷ lệ màn hình (CameraScaler, DynamicCameraScaler...)
+├── Data/                  # ScriptableObject lưu cấu hình (LevelData, TileConfig)
+├── Editor/                # Công cụ xuất map từ Scene Editor (LevelExporter)
+├── Gameplay/
+│   ├── Management/        # Bộ nạp màn chơi động qua Addressables (LevelLoader)
+│   ├── Models/            # Lớp chứa dữ liệu logic khay chứa (GameModel)
+│   ├── Presenters/        # Bộ điều phối trung tâm và kiểm soát khóa click (GamePresenter)
+│   └── Views/             # Hiển thị 2D, nhận Pointer Click và chạy tween (GameView, TileView, IGameView)
+├── HomeScreen/            # Xử lý chọn màn và mở khóa tiến trình (LevelSelectionManager, MenuController...)
+├── Loading/               # Quản lý cảnh nạp bất đồng bộ Slider (AddressableLoader, SceneData)
+└── UI/                    # Các hiệu ứng bổ trợ và nút điều hướng (GameplayUIController, UIAnimation...)</pre>
+            </div>
+
+            <p style="margin-bottom: var(--space-3);">
+              Dự án Tile Adventure tuân thủ nghiêm ngặt mô hình kiến trúc **MVP (Model - View - Presenter)** kết hợp các giao tiếp qua Interface và Action callbacks, giúp tách biệt rõ ràng nhiệm vụ logic và giao diện hiển thị:
+            </p>
+            <ul style="padding-left: var(--space-3); font-size: 0.92rem; display: grid; gap: var(--space-2); margin-bottom: var(--space-4); list-style-type: square;">
+              <li><strong>Model (GameModel):</strong> Chịu trách nhiệm lưu trữ trạng thái dữ liệu thuần túy của trò chơi như danh sách ID các ô đang nằm trên khay chứa, số bộ ba đã thu thập, số bộ ba cần đạt. Hoàn toàn độc lập với UnityEngine API và MonoBehaviours.</li>
+              <li><strong>View (GameView, TileView, IGameView):</strong> Đảm nhận hiển thị đồ họa 2D, bắt sự kiện chuột tương tác của người chơi từ hệ thống EventSystems (IPointerClickHandler), thực thi các chuyển động trực quan qua DOTween và phát các hiệu ứng âm thanh SFX.</li>
+              <li><strong>Presenter (GamePresenter):</strong> Bộ điều phối trung tâm nắm giữ toàn bộ luồng logic vận hành. Nó đăng ký lắng nghe sự kiện click từ các TileView trên bàn chơi, tính toán vị trí chèn vào khay visual và khay logic của GameModel, ra lệnh dồn dịch các ô gạch cũ nhường chỗ cho ô mới, đồng thời áp khóa luồng (locks) để chống spam nhấp chuột gây Race Condition.</li>
+            </ul>
+
+            <div class="diagram-wrapper" style="margin-bottom: var(--space-4);">
+              <pre class="mermaid">
+                flowchart TD
+                  classDef model fill:#fffaf2,stroke:#d04a1e,stroke-width:1.5px;
+                  classDef presenter fill:#fffaf2,stroke:#0f6b63,stroke-width:1.5px;
+                  classDef view fill:#fffaf2,stroke:#f2b441,stroke-width:1.5px;
+                  classDef system fill:#fffaf2,stroke:#4b5563,stroke-width:1.5px;
+
+                  subgraph MVP_Flow ["Luồng Tương tác MVP & Dữ liệu"]
+                    UserClick([Người chơi click]) -->|Pointer Click| TileV[TileView.cs]:::view
+                    TileV -->|"Sự kiện OnTileClicked"| Presenter[GamePresenter.cs]:::presenter
+                    Presenter -->|"Cập nhật dữ liệu"| Model[GameModel.cs]:::model
+                    Model -->|"Sự kiện OnRackUpdated"| Presenter
+                    Model -->|"Sự kiện OnMatchFound"| Presenter
+                    Presenter -->|"1. Yêu cầu bay và dịch chuyển"| TileV
+                    Presenter -->|"2. Cập nhật HUD và Win/Lose"| View[GameView.cs]:::view
+                    View -->|"3. Quét lại va chạm ô còn lại"| LevelL[LevelLoader.cs]:::system
+                  end
+
+                  subgraph CoreData ["Hệ thống cấu hình dữ liệu"]
+                    LevelD[LevelData.cs]:::system
+                    TileC[TileConfig.cs]:::system
+                    LevelL -->|Đọc| LevelD
+                    LevelL -->|Đọc| TileC
+                    View -->|"Nạp qua"| LevelL
+                  end
+              </pre>
+              <div class="diagram-caption">Hình 2.1: Sơ đồ dòng chảy dữ liệu và kiến trúc phân lớp MVP của game Tile Adventure</div>
+            </div>
+
+            <div class="card" style="margin-top: var(--space-4); margin-bottom: var(--space-3);">
+              <h3 style="margin-bottom: var(--space-3); font-size: 1.1rem; color: var(--text-heading);">
+                Các Design Pattern Cốt Lõi Áp Dụng Trong Dự Án
+              </h3>
+              <p style="font-size: 0.92rem; margin-bottom: var(--space-4);">
+                Bên cạnh mô hình MVP, dự án còn áp dụng các mẫu thiết kế (Design Patterns) kinh điển để tăng tính mở rộng, giảm độ kết dính (decoupling) và tối ưu hóa luồng tương tác:
+              </p>
+
+              <!-- Pattern 1 -->
+              <div style="margin-bottom: var(--space-4);">
+                <span class="status-label stable" style="margin-bottom: var(--space-2); display: inline-block;">Singleton Pattern</span>
+                <p style="font-size: 0.9rem; font-weight: 600; margin-bottom: var(--space-1);">Quản lý nhạc nền xuyên suốt (AudioManager)</p>
+                <p style="font-size: 0.88rem; margin-bottom: var(--space-2);">
+                  Được áp dụng tại lớp <code>AudioManager</code> để đảm bảo chỉ có duy nhất một thực thể âm thanh tồn tại, cho phép phát nhạc nền lặp vô hạn và không bị hủy khi nạp chuyển từ HomeScene sang GameplayScene nhờ <code>DontDestroyOnLoad</code>.
+                </p>
+                <div class="code-wrapper" style="margin-bottom: var(--space-3);">
+                  <pre class="code-block" style="padding: var(--space-2);">// AudioManager.cs
+public static AudioManager Instance { get; private set; }
+void Awake() {
+    if (Instance == null) {
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+    } else {
+        Destroy(gameObject);
+    }
+}</pre>
+                </div>
+              </div>
+
+              <hr style="border: 0; border-top: 1px solid var(--line); margin: var(--space-4) 0;" />
+
+              <!-- Pattern 2 -->
+              <div style="margin-bottom: var(--space-4);">
+                <span class="status-label stable" style="margin-bottom: var(--space-2); display: inline-block;">Observer Pattern</span>
+                <p style="font-size: 0.9rem; font-weight: 600; margin-bottom: var(--space-1);">Lắng nghe thay đổi dữ liệu khay và trạng thái game</p>
+                <p style="font-size: 0.88rem; margin-bottom: var(--space-2);">
+                  Sử dụng <code>System.Action</code> trong <code>GameModel</code> để thông báo trạng thái cập nhật (ví dụ: <code>OnRackUpdated</code>, <code>OnMatchFound</code>, <code>OnGameOver</code>, <code>OnGameWin</code>). Presenter tự đăng ký nhận tin để điều khiển giao diện mà không cần Model phải biết về View.
+                </p>
+                <div class="code-wrapper" style="margin-bottom: var(--space-3);">
+                  <pre class="code-block" style="padding: var(--space-2);">// GameModel.cs
+public Action&lt;List&lt;int&gt;, int&gt; OnRackUpdated;
+public Action&lt;int&gt; OnMatchFound;
+
+// GamePresenter.cs
+_model.OnMatchFound += HandleMatchFound;
+_model.OnGameWin += HandleGameWin;</pre>
+                </div>
+              </div>
+
+              <hr style="border: 0; border-top: 1px solid var(--line); margin: var(--space-4) 0;" />
+
+              <!-- Pattern 3 -->
+              <div style="margin-bottom: var(--space-4);">
+                <span class="status-label stable" style="margin-bottom: var(--space-2); display: inline-block;">Async-Task & Binary Lock Pattern</span>
+                <p style="font-size: 0.9rem; font-weight: 600; margin-bottom: var(--space-1);">Đồng bộ hoạt ảnh tuần tự và chống lỗi spam click</p>
+                <p style="font-size: 0.88rem; margin-bottom: var(--space-2);">
+                  Kế thừa luồng bất đồng bộ C# <code>async/await Tasks</code> thay thế cho Coroutines truyền thống. Các hành vi click chuột nhanh từ người chơi sẽ bị chặn lại bởi các chốt khóa nhị phân <code>_isProcessingMatch</code> và <code>_isInserting</code> trong khi gạch đang di chuyển bay hoặc đang chạy hiệu ứng co rút tiêu biến.
+                </p>
+                <div class="code-wrapper" style="margin-bottom: var(--space-3);">
+                  <pre class="code-block" style="padding: var(--space-2);">// GamePresenter.cs
+public async void OnTileClicked(TileView tile) {
+    if (_isProcessingMatch || _isInserting) return;
+    _isInserting = true;
+    // Xử lý chèn và bay...
+    _isInserting = false;
+}</pre>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 3: Event Flow & Sequence -->
+          <section class="section" id="sequence" style="padding: var(--space-4) 0; border-bottom: 1px solid var(--line);">
+            <h2 class="section-title anchor-header">
+              <a href="#sequence" class="anchor-link">#</a>
+              3. Luồng Sự kiện & Sequence
+            </h2>
+            <p style="margin-bottom: var(--space-3);">
+              Quy trình hoạt động cốt lõi diễn ra khi người chơi nhấp chọn một ô gạch đã lộ diện, kích hoạt chuỗi tính toán vị trí, hoạt ảnh dạt gạch nhường slot và quét phản ứng Match 3:
+            </p>
+
+            <div class="diagram-wrapper" style="margin-bottom: var(--space-4);">
+              <pre class="mermaid">
+                sequenceDiagram
+                  autonumber
+                  actor Player as Người chơi
+                  participant TV as "TileView (View)"
+                  participant GP as GamePresenter
+                  participant GM as "GameModel (Model)"
+                  participant GV as "GameView (View)"
+                  participant LL as LevelLoader
+
+                  Player->>TV: Click chọn ô gạch (Exposed)
+                  TV->>GP: Phát sự kiện OnTileClicked(tile)
+                  GP->>GP: Kiểm tra khóa click (_isProcessingMatch hoặc _isInserting)
+                  Note over GP: Nếu không khóa, kích hoạt tiến trình chèn gạch
+                  GP->>GV: PlaySound("tap")
+                  GP->>GP: Xóa tile khỏi danh sách trên bàn (_tilesOnBoard)
+                  GP->>LL: RefreshBoardExposedStatus(_tilesOnBoard)
+                  LL->>TV: SetExposed trạng thái mới cho các ô còn lại (Grey out nếu bị đè)
+                  GP->>GP: Tính vị trí chèn logic (CalculateInsertionIndex)
+                  GP->>GP: Thêm tile vào khay visual (_activeTilesInRack)
+                  GP->>GM: Gọi AddTileToRack(tileId)
+                  GM->>GM: Chèn tile kề các ô cùng ID trong _tilesInRack
+                  GP->>GP: RearrangeRackVisuals (Đẩy các ô cũ sang bên nhường chỗ)
+                  GP->>TV: Gọi MoveToAsync(targetPos) bay lên khay chứa
+                  TV-->>GP: Hoàn tất bay (await DOMove)
+                  GM->>GM: Kiểm tra Match 3
+                  alt Phát hiện bộ 3 cùng loại
+                      GM->>GP: Phát sự kiện OnMatchFound(tileId)
+                      GP->>GP: Kích hoạt khóa _isProcessingMatch = true
+                      GP->>GV: PlaySound("match")
+                      GP->>GP: Trì hoãn MATCH_WAIT_TIME (300ms) để nhìn rõ bộ 3
+                      GP->>TV: Gọi PlayMatchAnimationAsync() thu nhỏ dần
+                      TV-->>GP: Hoàn tất thu nhỏ và tự hủy GameObject (Destroy)
+                      GP->>GP: Xóa các ô này khỏi _activeTilesInRack
+                      GP->>GP: RearrangeRackVisuals dồn khay lấp khoảng trống
+                      GP->>GP: Giải phóng khóa _isProcessingMatch = false
+                  end
+                  alt Đạt mục tiêu thắng hoặc khay chứa bị kẹt đầy
+                      GM->>GP: Phát sự kiện OnGameWin / OnGameOver
+                      GP->>GV: Gọi ShowWin / ShowLose
+                      GV->>Player: Hiển thị bảng thông báo & lưu tiến trình
+                  end
+              </pre>
+              <div class="diagram-caption">Hình 3.1: Sequence Diagram chi tiết của luồng tương tác click và triệt tiêu bộ ba trên khay chứa</div>
+            </div>
+
+            <div class="code-wrapper">
+              <div class="code-header">
+                <span>GamePresenter.cs - Hàm xử lý click gạch và dồn chỗ</span>
+                <button class="btn-copy">Copy</button>
+              </div>
+              <pre class="code-block">public async void OnTileClicked(TileView tile)
+{
+    if (_isProcessingMatch || _isInserting) return;
+
+    _view.PlaySound("tap"); // Phát tiếng tap ngay khi click
+
+    _isInserting = true;
+
+    // 1. Loại bỏ ô khỏi bàn chơi và quét lại độ lộ diện của các ô còn lại
+    if (_tilesOnBoard.Contains(tile)) _tilesOnBoard.Remove(tile);
+    _view.RefreshBoardExposedStatus(_tilesOnBoard);
+    tile.SetSortingOrder(1000); // Đưa layer hiển thị lên cao nhất khi bay
+
+    // 2. Tính toán vị trí chèn logic cạnh các quả cùng loại
+    int targetIndex = CalculateInsertionIndex(tile.TileId);
+    _activeTilesInRack.Insert(targetIndex, tile);
+    _model.AddTileToRack(tile.TileId);
+
+    _isInserting = false;
+
+    // 3. Yêu cầu các ô gạch cũ đang có trên khay dịch chuyển để nhường chỗ
+    RearrangeRackVisuals(tile);
+
+    // 4. Bắt đầu bay vào khay chứa
+    Vector3 targetPos = _view.GetRackSlotPosition(targetIndex);
+    await tile.MoveToAsync(targetPos, FLY_TO_RACK_DURATION);
+    tile.SetSortingOrder(100);
+}</pre>
+            </div>
+          </section>
+
+          <!-- Section 4: Core Algorithms -->
+          <section class="section" id="algorithms" style="padding: var(--space-4) 0; border-bottom: 1px solid var(--line);">
+            <h2 class="section-title anchor-header">
+              <a href="#algorithms" class="anchor-link">#</a>
+              4. Giải thuật Cốt lõi
+            </h2>
+            
+            <!-- Algorithm 1 -->
+            <div class="card" style="margin-bottom: var(--space-3);">
+              <span class="status-label stable" style="margin-bottom: var(--space-2); display: inline-block;">Overlapping Detection</span>
+              <p class="kicker">Thuật toán xác định gạch bị đè và khóa click (LevelLoader.cs)</p>
+              <p style="font-size: 0.92rem; margin-bottom: var(--space-3);">
+                Để xác định xem ô gạch A có được phép nhấp chuột hay không, thuật toán thực hiện so sánh va chạm hình học (Overlapping) của nó với tất cả các ô gạch B có độ cao lớp logic lớn hơn nằm trên bàn chơi.
+              </p>
+              <ul style="padding-left: var(--space-3); font-size: 0.88rem; display: grid; gap: var(--space-1); list-style-type: disc; margin-bottom: var(--space-3);">
+                <li><strong>Quét cặp so sánh:</strong> Vòng lặp kép so sánh tileA với toàn bộ tileB. Chỉ so sánh khi <code>tileB.Layer > tileA.Layer</code>.</li>
+                <li><strong>Hệ số co hẹp UX Buffer:</strong> Nhằm tối ưu hóa cảm giác chơi, tránh các trường hợp hai ô gạch chỉ giao góc nhẹ cũng bị khóa, thuật toán áp dụng một hệ số thu hẹp ranh giới va chạm lõi xuống 80% (<code>factor = 0.8f</code>) đối với ô nằm dưới.</li>
+                <li><strong>Xác định chồng lấn:</strong> Dựng Rect bao và kiểm tra <code>rectA.Overlaps(rectB)</code>. Nếu trùng, đánh dấu che khuất và đổi màu sang xám mờ (<code>_blockedColor</code>). Ngược lại vẫn sáng trắng (<code>_normalColor</code>).</li>
+              </ul>
+              <div class="diagram-wrapper" style="margin-bottom: var(--space-3);">
+                <pre class="mermaid">
+                  flowchart TD
+                    Start([Khởi động quét bàn chơi]) --> LoopA[Duyệt qua từng tileA trên lưới]
+                    LoopA --> ResetExposed[Mặc định tileA.IsExposed = true]
+                    ResetExposed --> LoopB[Duyệt qua từng tileB trên lưới]
+                    LoopB --> CheckLayer{"tileB.Layer > tileA.Layer?"}
+                    CheckLayer -->|Không| NextB[Chuyển sang tileB tiếp theo]
+                    CheckLayer -->|Có| CalcRects["Tính Rect va chạm của A co hẹp 80%<br/>Tính Rect va chạm chuẩn của B"]
+                    CalcRects --> CheckOverlap{"rectA.Overlaps(rectB)?"}
+                    CheckOverlap -->|Có - B đè A| SetBlocked["Gán tileA.IsExposed = false<br/>Dừng quét tileB"]
+                    CheckOverlap -->|Không| NextB
+                    NextB --> HasMoreB{Còn tileB?}
+                    HasMoreB -->|Có| LoopB
+                    HasMoreB -->|Không| ApplyVisual["Áp dụng màu hiển thị<br/>Exposed ? Normal : Blocked"]
+                    SetBlocked --> ApplyVisual
+                    ApplyVisual --> NextA[Chuyển sang tileA tiếp theo]
+                    NextA --> HasMoreA{Còn tileA?}
+                    HasMoreA -->|Có| LoopA
+                    HasMoreA -->|Không| End([Hoàn tất cập nhật trạng thái ô])
+                </pre>
+                <div class="diagram-caption">Hình 4.1: Sơ đồ thuật toán kiểm tra đè gạch nhiều lớp trên bàn chơi</div>
+              </div>
+            </div>
+
+            <!-- Algorithm 2 -->
+            <div class="card" style="margin-bottom: var(--space-3);">
+              <span class="status-label stable" style="margin-bottom: var(--space-2); display: inline-block;">Solvability Guarantee</span>
+              <p class="kicker">Thuật toán Sinh Bộ Ba Đảm Bảo Giải Được (LevelLoader.cs)</p>
+              <p style="font-size: 0.92rem; margin-bottom: var(--space-3);">
+                Tránh bế tắc toán học khi sinh cờ ngẫu nhiên. Thuật toán đảm bảo tổng số lượng của từng loại quả xuất hiện trên bàn luôn luôn là bội số của 3, triệt tiêu việc dư thừa cờ lẻ.
+              </p>
+              <ul style="padding-left: var(--space-3); font-size: 0.88rem; display: grid; gap: var(--space-1); list-style-type: disc; margin-bottom: var(--space-3);">
+                <li><strong>Đếm tổng vị trí:</strong> Nhận số lượng gạch trên bản đồ <code>totalTiles</code>. Quy chuẩn thiết kế bắt buộc con số này chia hết cho 3 để tính <code>numTriples = totalTiles / 3</code>.</li>
+                <li><strong>Xáo trộn Fisher-Yates quả gốc:</strong> Xáo trộn danh sách 14 loại trái cây ban đầu nhằm đảm bảo mỗi lần tải lại màn chơi, phân bố các quả chính xuất hiện sẽ khác nhau.</li>
+                <li><strong>Nhân bản bộ ba tuyệt đối:</strong> Lấy ra từng ID từ danh sách đã trộn, nhân bản chính xác 3 lần và thêm vào mảng chứa ID.</li>
+                <li><strong>Xáo trộn phân tán cờ:</strong> Trộn ngẫu nhiên mảng ID tổng một lần nữa để phân tán vị trí các quả giống nhau ra khắp bản đồ, tránh các cặp quá dễ nằm gần nhau.</li>
+              </ul>
+              <div class="diagram-wrapper" style="margin-bottom: var(--space-3);">
+                <pre class="mermaid">
+                  flowchart TD
+                    Start([Yêu cầu sinh danh sách ID gạch]) --> CalcTriples["Tính numTriples = totalTiles / 3"]
+                    CalcTriples --> FillList["Tạo danh sách 14 loại trái cây: 1 đến 14"]
+                    FillList --> ShuffleFruit["Xáo trộn 14 loại trái cây bằng Fisher-Yates"]
+                    ShuffleFruit --> LoopTriples["Vòng lặp chạy từ 0 đến numTriples - 1"]
+                    LoopTriples --> SelectId["Lấy iconId = availableIds[i % 14]"]
+                    SelectId --> AddTriple["Thêm iconId 3 lần vào danh sách IDs tổng"]
+                    AddTriple --> NextTriple{Còn bộ ba?}
+                    NextTriple -->|Có| LoopTriples
+                    NextTriple -->|Không| ShuffleFinal["Xáo trộn danh sách IDs tổng bằng Fisher-Yates"]
+                    ShuffleFinal --> End([Trả về danh sách ID gạch đảm bảo giải được])
+                </pre>
+                <div class="diagram-caption">Hình 4.2: Sơ đồ thuật toán sinh bộ ba cờ trái cây đảm bảo giải được</div>
+              </div>
+            </div>
+
+            <!-- Algorithm 3 -->
+            <div class="card" style="margin-bottom: var(--space-3);">
+              <span class="status-label stable" style="margin-bottom: var(--space-2); display: inline-block;">Camera Viewport Adjuster</span>
+              <p class="kicker">Thuật toán co giãn camera và căn chỉnh viewport động (LevelLoader.cs)</p>
+              <p style="font-size: 0.92rem; margin-bottom: var(--space-3);">
+                Đảm bảo các ô gạch luôn nằm trọn trong tầm nhìn của người chơi bất kể kích thước bản đồ hay tỉ lệ khung hình (dọc/ngang) trên điện thoại và máy tính.
+              </p>
+              <ul style="padding-left: var(--space-3); font-size: 0.88rem; display: grid; gap: var(--space-1); list-style-type: disc; margin-bottom: var(--space-3);">
+                <li><strong>Dựng hộp bao:</strong> Tính toán một <code>Bounds</code> bao trọn tất cả vị trí Vector3 của các ô gạch đã nạp.</li>
+                <li><strong>Tính size theo khía cạnh:</strong> Tính toán size camera tối thiểu cần có theo chiều ngang và dọc: <code>sizeByHeight = bounds.size.y / 2f</code> và <code>sizeByWidth = (bounds.size.x / aspect) / 2f</code>.</li>
+                <li><strong>Căn lề an toàn:</strong> Lấy giá trị lớn nhất nhân với hệ số lùi camera <code>_cameraPadding = 1.35f</code> để gạch không sát mép viền.</li>
+                <li><strong>Đẩy tâm Y để chừa chỗ cho HUD:</strong> Dịch chuyển tọa độ Y của camera lên trên một khoảng <code>_cameraYOffset = 0.8f</code> giúp kéo cụm gạch logic hạ thấp xuống màn hình, tránh va chạm với các nút UI phía trên.</li>
+              </ul>
+              <div class="diagram-wrapper" style="margin-bottom: var(--space-3);">
+                <pre class="mermaid">
+                  flowchart TD
+                    Start([Nạp màn chơi thành công]) --> GetPositions[Lấy danh sách vị trí tất cả các ô gạch]
+                    GetPositions --> Encapsulate[Khởi tạo Bounds và bao quát toàn bộ vị trí gạch]
+                    Encapsulate --> Aspect["Lấy tỉ lệ khung hình thực tế screenAspect = Width / Height"]
+                    Aspect --> CalcSizes["Tính sizeByHeight = bounds.size.y / 2<br/>Tính sizeByWidth = bounds.size.x / screenAspect / 2"]
+                    CalcSizes --> GetMax["Lấy finalSize = Max(sizeByHeight, sizeByWidth) * cameraPadding"]
+                    GetMax --> CalcCenter["Tính tâm camera: X = bounds.center.x, Y = bounds.center.y + cameraYOffset"]
+                    CalcCenter --> TweenCam["Dùng DOTween di chuyển Camera tới tâm mới<br/>Zoom mượt mà orthographicSize tới finalSize"]
+                    TweenCam --> End([Hoàn tất căn chỉnh viewport])
+                </pre>
+                <div class="diagram-caption">Hình 4.3: Sơ đồ thuật toán căn chỉnh viewport và thu phóng camera động theo cấu trúc map</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 5: Code Directory Communication & Reading Guide -->
+          <section class="section" id="files-communication" style="padding: var(--space-4) 0 0 0;">
+            <h2 class="section-title anchor-header">
+              <a href="#files-communication" class="anchor-link">#</a>
+              5. Bản đồ Giao tiếp & 21 Files Code
+            </h2>
+            <p style="margin-bottom: var(--space-4);">
+              Dưới đây là bảng phân vùng và vai trò cụ thể của tất cả 21 file mã nguồn C# cấu thành nên dự án game xếp gạch Tile Adventure.
+            </p>
+
+            <div class="table-responsive" style="margin-bottom: 0; box-shadow: var(--shadow); border-radius: var(--radius-sm); border: 1px solid var(--line); overflow-x: auto;">
+              <table class="table-tech">
+                <thead>
+                  <tr>
+                    <th>Phân loại</th>
+                    <th>Tên Tệp Tin (File Script)</th>
+                    <th>Lớp (Layer)</th>
+                    <th>Nhiệm vụ & Chức năng chính trong Project</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Giai đoạn 1: Dữ liệu & Cấu hình -->
+                  <tr>
+                    <td rowspan="3" style="font-weight: bold; color: var(--accent);">Dữ liệu & Cấu hình</td>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/Data/LevelData.cs">LevelData.cs</a></td>
+                    <td>Data</td>
+                    <td>ScriptableObject đại diện cho dữ liệu màn chơi, lưu trữ danh sách tọa độ (TilePosition), số thứ tự lớp (Layer) và số bộ ba cần triệt tiêu để giành chiến thắng.</td>
+                  </tr>
+                  <tr>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/Data/TileConfig.cs">TileConfig.cs</a></td>
+                    <td>Data</td>
+                    <td>ScriptableObject lưu trữ cơ sở dữ liệu đồ họa tập trung gồm 14 sprite icon trái cây nhiệt đới và sprite nền của ô gạch (tileBase).</td>
+                  </tr>
+                  <tr>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/Editor/LevelExporter.cs">LevelExporter.cs</a></td>
+                    <td>Editor</td>
+                    <td>Công cụ tùy biến trong Unity Editor cho phép quét tất cả các GameObject gạch trong scene để xuất cấu hình nhanh vào LevelData ScriptableObject.</td>
+                  </tr>
+
+                  <!-- Giai đoạn 2: Kiến trúc MVP -->
+                  <tr>
+                    <td rowspan="5" style="font-weight: bold; color: var(--accent-2);">Kiến trúc MVP Cốt lõi</td>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/Gameplay/Models/GameModel.cs">GameModel.cs</a></td>
+                    <td>Model</td>
+                    <td>Quản lý danh sách các ô gạch trong khay logic, xử lý xếp cờ cạnh các ID trùng, tính toán phát hiện bộ ba triệt tiêu, đếm điểm và kích hoạt sự kiện Win/Lose.</td>
+                  </tr>
+                  <tr>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/Gameplay/Views/IGameView.cs">IGameView.cs</a></td>
+                    <td>View Interface</td>
+                    <td>Interface định nghĩa hợp đồng giao tiếp giữa Presenter và View (lấy vị trí slot khay, hiển thị thông báo, phát SFX, refresh trạng thái che khuất).</td>
+                  </tr>
+                  <tr>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/Gameplay/Presenters/GamePresenter.cs">GamePresenter.cs</a></td>
+                    <td>Presenter</td>
+                    <td>Bộ điều phối logic cốt lõi. Nhận sự kiện click gạch, cập nhật Model, điều phối hoạt ảnh bay, uốn dịch chuyển visual, trì hoãn hoạt ảnh match và áp khóa chống spam.</td>
+                  </tr>
+                  <tr>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/Gameplay/Views/GameView.cs">GameView.cs</a></td>
+                    <td>View</td>
+                    <td>Kế thừa IGameView, làm cầu nối khởi tạo Model/Presenter, liên kết UI panel thắng thua, nạp level qua LevelLoader, quản lý âm thanh SFX gốc.</td>
+                  </tr>
+                  <tr>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/Gameplay/Views/TileView.cs">TileView.cs</a></td>
+                    <td>View</td>
+                    <td>Đại diện trực quan của một ô gạch. Nhận setup Sprite icon/layer hiển thị, xử lý đổi màu khi bị chặn (Grey out), thực thi bay MoveToAsync và co rút nổ PlayMatchAnimationAsync qua DOTween.</td>
+                  </tr>
+
+                  <!-- Giai đoạn 3: Nạp màn chơi -->
+                  <tr>
+                    <td style="font-weight: bold; color: var(--accent-3);">Nạp Màn chơi</td>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/Gameplay/Management/LevelLoader.cs">LevelLoader.cs</a></td>
+                    <td>Manager</td>
+                    <td>Thực hiện sinh gạch động qua Unity Addressables, áp thuật toán sinh gạch đảm bảo giải được (Solvable Triplets), quét đè gạch 80% va chạm, tự động căn camera zoom ôm trọn map.</td>
+                  </tr>
+
+                  <!-- Giai đoạn 4: Trình diễn & Viewport -->
+                  <tr>
+                    <td rowspan="4" style="font-weight: bold; color: #6366f1;">Viewport & Tiện ích</td>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/Camera/CameraScaler.cs">CameraScaler.cs</a></td>
+                    <td>Utility / Camera</td>
+                    <td>Co giãn tỷ lệ camera tương thích với ảnh nền để bảo đảm trải nghiệm hình nền waterfall không bị nứt hoặc cắt xén mép.</td>
+                  </tr>
+                  <tr>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/Camera/CameraToUISync.cs">CameraToUISync.cs</a></td>
+                    <td>Utility / Camera</td>
+                    <td>Đồng bộ kích thước trực giao của Camera theo tỷ lệ màn hình thực tế so với resolution thiết kế (1920x1080) để gạch tự thu nhỏ trên màn hình dọc.</td>
+                  </tr>
+                  <tr>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/Camera/DynamicCameraScaler.cs">DynamicCameraScaler.cs</a></td>
+                    <td>Utility / Camera</td>
+                    <td>Hỗ trợ tự động co giãn camera liên tục trong LateUpdate phục vụ cho việc test xoay lật màn hình nhanh trong Editor.</td>
+                  </tr>
+                  <tr>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/Audio/AudioManager.cs">AudioManager.cs</a></td>
+                    <td>Utility / Audio</td>
+                    <td>Quản lý nhạc nền BGM lặp vô tận, dùng Singleton và DontDestroyOnLoad để giữ nhạc chạy mượt mà giữa màn Home và Gameplay.</td>
+                  </tr>
+
+                  <!-- Giai đoạn 5: Điều hướng HomeScreen -->
+                  <tr>
+                    <td rowspan="5" style="font-weight: bold; color: #06b6d4;">Điều hướng & Chọn màn</td>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/HomeScreen/MenuController.cs">MenuController.cs</a></td>
+                    <td>Home UI</td>
+                    <td>Nhận lệnh chuyển trực tiếp sang GameplayScene từ nút bấm StartGame ở màn hình chính.</td>
+                  </tr>
+                  <tr>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/HomeScreen/LevelSelectionManager.cs">LevelSelectionManager.cs</a></td>
+                    <td>Home UI</td>
+                    <td>Quản lý danh sách nút chọn màn (1 đến 10), đọc MaxLevelReached từ PlayerPrefs để khóa/mở khóa nút, lưu trữ SelectedLevelIndex tĩnh.</td>
+                  </tr>
+                  <tr>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/HomeScreen/LevelManager.cs">LevelManager.cs</a></td>
+                    <td>Home UI</td>
+                    <td>Cung cấp hiệu ứng viền sáng thở (Selection Frame) bám theo và co giãn khít với nút màn chơi được click.</td>
+                  </tr>
+                  <tr>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/Loading/AddressableLoader.cs">AddressableLoader.cs</a></td>
+                    <td>Loading UI</td>
+                    <td>Xử lý thanh trượt phần trăm (Slider Loading) bất đồng bộ kết hợp nạp cảnh bằng Addressables.LoadSceneAsync nhằm giảm khựng màn hình.</td>
+                  </tr>
+                  <tr>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/Loading/SceneData.cs">SceneData.cs</a></td>
+                    <td>Loading Data</td>
+                    <td>Lớp dữ liệu tĩnh lưu trữ địa chỉ của Scene đích tiếp theo (HomeScreen hoặc Gameplay) phục vụ chuyển giao giữa các màn.</td>
+                  </tr>
+
+                  <!-- Giai đoạn 6: Hiệu ứng phụ -->
+                  <tr>
+                    <td rowspan="3" style="font-weight: bold; color: #475569;">Giao diện & Đồ họa</td>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/UI/ButtonHoverEffect.cs">ButtonHoverEffect.cs</a></td>
+                    <td>UI Effects</td>
+                    <td>Xử lý hiệu ứng di chuột (Hover Scale up), nhấp chuột (Pressed Scale down) mượt mà cho các nút bấm interactable qua EventSystems.</td>
+                  </tr>
+                  <tr>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/UI/GameplayUIController.cs">GameplayUIController.cs</a></td>
+                    <td>Gameplay UI</td>
+                    <td>Điều khiển sự kiện click cho các nút Restart Level, Go to Home, Next Level ở các bảng thông báo chơi lại hoặc thắng cuộc.</td>
+                  </tr>
+                  <tr>
+                    <td><a href="file:///d:/Study/Unity/Personal/tileadventure-unity/Assets/Scripts/UI/UIAnimation.cs">UIAnimation.cs</a></td>
+                    <td>UI Effects</td>
+                    <td>Chạy hoạt ảnh thở vô hạn (Logo breathing) hoặc hướng dẫn bàn tay chỉ trỏ (Hand guide loop) di chuyển ngang tại màn chơi.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-card">
+          <p>Tài liệu Đặc tả Hệ thống Tile Adventure &copy; 2026. Thiết kế theo tiêu chuẩn System Spec UI System.</p>
+          <div class="chip-row">
+            <span class="chip">Model</span>
+            <span class="chip">View</span>
+            <span class="chip">Presenter</span>
+            <span class="chip">Addressables</span>
+            <span class="chip">DOTween</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Script điều khiển cấu hình Mermaid.js -->
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: 'base',
+        themeVariables: {
+          fontFamily: '"Be Vietnam Pro", "Segoe UI", sans-serif',
+          fontSize: '13px',
+          primaryColor: '#fffaf2',
+          primaryBorderColor: '#e5d9c8',
+          primaryTextColor: '#1b2430',
+          lineColor: '#0f6b63',
+          arrowheadColor: '#0f6b63',
+          background: '#ffffff',
+          clusterBkg: '#fbf8f3',
+          clusterBorder: '#e5d9c8',
+          actorBkg: '#fffaf2',
+          actorBorder: '#e5d9c8',
+          actorTextColor: '#1b2430',
+          signalColor: '#0f6b63',
+          signalTextColor: '#4b5563',
+          labelBoxBkgColor: '#fbf8f3',
+          labelBoxBorderColor: '#e5d9c8',
+          loopBkgColor: '#faf6ee'
+        },
+        flowchart: { 
+          useMaxWidth: false,
+          htmlLabels: true
+        },
+        sequence: { 
+          useMaxWidth: false,
+          showSequenceNumbers: true 
+        }
+      });
+    </script>
+
+    <!-- Script sao chép mã nguồn nhanh tương thích với cơ chế copy fallback -->
+    <script>
+      function copyToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text);
+        } else {
+          const textArea = document.createElement("textarea");
+          textArea.value = text;
+          textArea.style.position = "fixed";
+          textArea.style.left = "-999999px";
+          textArea.style.top = "-999999px";
+          document.body.appendChild(textArea);
+          textArea.focus();
+          textArea.select();
+          return new Promise((res, rej) => {
+            document.execCommand('copy') ? res() : rej();
+            textArea.remove();
+          });
+        }
+      }
+
+      document.querySelectorAll('.btn-copy').forEach(button => {
+        button.addEventListener('click', () => {
+          const wrapper = button.closest('.code-wrapper');
+          if (!wrapper) return;
+          const codeBlock = wrapper.querySelector('.code-block');
+          if (!codeBlock) return;
+          const codeText = codeBlock.textContent || codeBlock.innerText;
+          
+          copyToClipboard(codeText).then(() => {
+            const originalText = button.textContent;
+            button.textContent = 'Copied! ✓';
+            const origBg = button.style.background;
+            const origBorder = button.style.borderColor;
+            const origColor = button.style.color;
+            
+            button.style.background = 'var(--accent-2)';
+            button.style.borderColor = 'var(--accent-2)';
+            button.style.color = '#ffffff';
+            
+            setTimeout(() => {
+              button.textContent = originalText;
+              button.style.background = origBg;
+              button.style.borderColor = origBorder;
+              button.style.color = origColor;
+            }, 2000);
+          }).catch(err => {
+            console.error('Không thể sao chép mã nguồn: ', err);
+          });
+        });
+      });
+    </script>
+
+    <!-- Script ScrollSpy cho Sidebar điều hướng tự động -->
+    <script>
+      window.addEventListener('DOMContentLoaded', () => {
+        const observerOptions = {
+          root: null,
+          rootMargin: '-15% 0px -75% 0px',
+          threshold: 0
+        };
+
+        const observer = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              const id = entry.target.getAttribute('id');
+              const navLink = document.querySelector(`#sidebar-nav a[href="#${id}"]`);
+              if (!navLink) return;
+
+              document.querySelectorAll('#sidebar-nav a').forEach(link => {
+                link.classList.remove('active');
+              });
+              navLink.classList.add('active');
+            }
+          });
+        }, observerOptions);
+
+        document.querySelectorAll('.content-area .section').forEach(section => {
+          observer.observe(section);
+        });
+      });
+    </script>
+  </body>
+</html>
